@@ -22,6 +22,7 @@
 - Emphasis on readability and simplicity; compact layout keeps site name legible in header/footer.
 - Auth flow: dedicated sign-in/registration screen; small loading animation during auth/state loads; sign-out control in header.
 - Anonymous mode hides (rather than disables) private facilities: progress dashboard and saved-progress UI removed from navigation; games, support, and research remain fully available.
+- When Supabase connection is unavailable: app runs in "guest mode" — sign-in option tucked away/hidden, games fully playable, round scores shown on screen for the session only.
 
 ## Decisions, constraints & rationale
 
@@ -33,13 +34,15 @@
 - Signing out explicitly closes the sign-in panel to prevent auto-reopening.
 - Completed rounds auto-save to the signed-in player's account progress.
 - The name entered at registration is shown throughout the profile experience (not just the email handle).
+- App must not crash on startup when Supabase env vars (e.g. `.env` missing) are absent: connection is detected at runtime and the app degrades gracefully to guest mode; sign-in and saved progress auto-restore when the connection is active.
+- Supabase database tables exist; in preview sessions the connection keys may be missing from the environment — this is an environment issue, not a schema issue.
 - Avoid dependency additions for UI themes/icons unless necessary (per `.bolt/prompt`).
 
 ## Open questions & assumptions
 
 - Assumed dashboard, resources, and research docs remain scaffolded; their design details are not yet in memory.
 - Unconfirmed: dementia-specific accessibility requirements; whether spoken instructions cover all languages/voice quality needs.
-- Unconfirmed: whether anonymous progress should persist locally (e.g. localStorage) or be discarded; currently anonymous play leaves no trace.
+- Unconfirmed: whether anonymous progress should persist locally (e.g. localStorage) or be discarded; currently anonymous play leaves no trace (session-only in guest mode).
 - No password-reset or account-recovery flow discussed yet.
 - Unclear whether anonymous users should be prompted to sign in after an engagement threshold.
 - Unconfirmed: whether difficulty levels should also carry distinct themes/artwork per level, and whether sounds (Web Audio vs. files) need tuning.
